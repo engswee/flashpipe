@@ -23,7 +23,11 @@ runtime of SAP Integration Suite tenant.`,
 			// Validate the artifact type
 			artifactType := config.GetString(cmd, "artifact-type")
 			switch artifactType {
-			case "DataType", "MessageType", "FaultMessageType", "MessageMapping", "ScriptCollection", "Integration", "ValueMapping":
+			case "MessageMapping", "ScriptCollection", "Integration", "ValueMapping":
+				// OK
+			case "DataType", "MessageType", "FaultMessageType":
+				// Not supported for deployment
+				return fmt.Errorf("Deployment of %v designtime artifact not supported", artifactType)
 			default:
 				return fmt.Errorf("invalid value for --artifact-type = %v", artifactType)
 			}
@@ -45,7 +49,7 @@ runtime of SAP Integration Suite tenant.`,
 	deployCmd.Flags().Int("max-check-limit", 10, "Max number of times to check for artifact deployment status")
 	// To set to false, use --compare-versions=false
 	deployCmd.Flags().Bool("compare-versions", true, "Perform version comparison of design time against runtime before deployment")
-	deployCmd.Flags().String("artifact-type", "Integration", "Artifact type. Allowed values: Integration, MessageMapping, ScriptCollection, ValueMapping, DataType, MessageType, FaultMessageType")
+	deployCmd.Flags().String("artifact-type", "Integration", "Artifact type. Allowed values: Integration, MessageMapping, ScriptCollection, ValueMapping")
 
 	_ = deployCmd.MarkFlagRequired("artifact-ids")
 	return deployCmd
